@@ -1,0 +1,19 @@
+const $ = id => document.getElementById(id);
+let adminToken = sessionStorage.getItem('sacred_admin_token') || '';
+async function api(path, options = {}) {
+  const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}), ...(options.headers || {}) } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.ok === false) throw new Error(data.error || data.reason || `HTTP ${response.status}`);
+  return data;
+}
+function showDashboard() { $('adminPanel').classList.remove('hidden'); $('loginView').classList.toggle('hidden', !!adminToken); $('dashboard').classList.toggle('hidden', !adminToken); if (adminToken) refresh(); }
+$('showAdmin').addEventListener('click', () => { $('adminPanel').classList.remove('hidden'); $('adminPassword').focus(); });
+$('loginForm').addEventListener('submit', async e => { e.preventDefault(); $('loginButton').disabled = true; $('loginMessage').textContent = ''; try { const result = await fetch('/api/admin/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('adminPassword').value})}); const data = await result.json(); if (!result.ok || !data.ok) throw new Error(data.error || 'Login failed'); adminToken = data.token; sessionStorage.setItem('sacred_admin_token',adminToken); $('adminPassword').value=''; showDashboard(); } catch(err) { $('loginMessage').textContent=err.message; } finally { $('loginButton').disabled=false; } });
+$('logout').addEventListener('click', () => { adminToken=''; sessionStorage.removeItem('sacred_admin_token'); showDashboard(); });
+$('generate').addEventListener('click', async () => { $('generate').disabled=true; $('message').textContent=''; try { const data=await api('/api/keys/generate',{method:'POST',body:JSON.stringify({days:Number($('days').value),maxDevices:Number($('devices').value),label:$('label').value})}); $('key').textContent=data.key; $('output').classList.remove('hidden'); $('message').textContent='Key created. Save it now; it will not be shown again.'; $('message').style.color='#86efac'; await refresh(); } catch(error) { $('message').textContent=error.message; $('message').style.color='#fca5a5'; } finally { $('generate').disabled=false; } });
+$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('key').textContent); $('copy').textContent='COPIED'; } catch { $('message').textContent='Clipboard unavailable; select and copy the key manually.'; } });
+async function refresh() { $('rows').innerHTML='<tr><td colspan="5" class="muted">Loading…</td></tr>'; try { const data=await api('/api/keys'); $('rows').innerHTML=data.keys.length?data.keys.map(k=>{const expired=k.expires_at&&new Date(k.expires_at)<=new Date();const status=k.revoked_at?'REVOKED':expired?'EXPIRED':'ACTIVE';return `<tr><td>#${k.id}<br><span class="muted">${escapeHtml(k.label)}</span></td><td>${k.expires_at?new Date(k.expires_at).toLocaleString():'Never'}</td><td>${k.device_count}/${k.max_devices}</td><td class="${status==='ACTIVE'?'good':'bad'}">${status}</td><td>${status==='ACTIVE'?`<button class="revoke" data-id="${k.id}">REVOKE</button>`:'—'}</td></tr>`;}).join(''):'<tr><td colspan="5" class="muted">No keys generated yet.</td></tr>'; } catch(error) { $('rows').innerHTML=`<tr><td colspan="5" class="bad">${escapeHtml(error.message)}</td></tr>`; } }
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('refresh').addEventListener('click',refresh);
+$('rows').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b||!confirm(`Revoke key #${b.dataset.id}?`))return;try{await api(`/api/keys/${b.dataset.id}/revoke`,{method:'POST',body:'{}'});await refresh();}catch(err){$('message').textContent=err.message;}});
+if(adminToken) showDashboard();
