@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS license_keys (id BIGSERIAL PRIMARY KEY,key_hash CHAR(64) UNIQUE NOT NULL,label TEXT NOT NULL DEFAULT 'SACRED key',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),activated_at TIMESTAMPTZ,expires_at TIMESTAMPTZ,revoked_at TIMESTAMPTZ,device_hash CHAR(64),max_devices INTEGER NOT NULL DEFAULT 1,last_used_at TIMESTAMPTZ,key_ciphertext TEXT);
+CREATE TABLE IF NOT EXISTS banned_devices (device_hash CHAR(64) PRIMARY KEY,reason TEXT NOT NULL DEFAULT 'Admin action',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),revoked_at TIMESTAMPTZ);
+CREATE INDEX IF NOT EXISTS license_keys_created_at_idx ON license_keys(created_at DESC);

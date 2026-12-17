@@ -1,0 +1,41 @@
+{
+  "websiteTitle": "SACRED ROBLOX KEY SYSTEM",
+  "brand": "SACRED",
+  "telegramUrl": "https://t.me/sacredbs",
+  "youtubeUrl": "https://youtube.com/@sacredbs12?si=XAPw9uf5IQclbYWG",
+  "apiBaseUrl": "",
+  "keyDurationHours": 24,
+  "tasks": [
+    {
+      "id": "telegram",
+      "label": "Join our Telegram channel",
+      "description": "Open the official SACRED Telegram channel. The completion timer starts when you open the link."
+    },
+    {
+      "id": "youtube",
+      "label": "Visit our YouTube channel",
+      "description": "Open the official SACRED YouTube channel. The completion timer starts when you open the link."
+    }
+  ],
+  "captcha": {
+    "title": "Visual verification",
+    "gridSize": 9
+  },
+  "server": {
+    "port": 3000,
+    "host": "0.0.0.0"
+  },
+  "database": {
+    "url": "postgresql://postgres:HlNmOwvxbx65A2nBHQhLjbGV@roblox-wavy-finch-pooler.cedar.cloud.layerbase.dev/roblox?sslmode=require",
+    "ssl": true,
+    "poolMax": 8
+  },
+  "admin": {
+    "username": "admin",
+    "password": "joshua"
+  },
+  "security": {
+    "sessionSecret": "cf65f12447229f32b961396e8b3278105caf3379680c05735287b87902b474640fc72d22ec675b70833716c422cd2741",
+    "sessionHours": 8
+  }
+}

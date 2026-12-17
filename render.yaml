@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: sacred-roblox-key-system
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
